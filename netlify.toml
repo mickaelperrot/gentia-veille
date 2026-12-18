@@ -1,0 +1,16 @@
+[build]
+  publish = "public"
+
+# L'appli GENTIA SYLVA (ouverte en local) doit pouvoir lire veille.json
+[[headers]]
+  for = "/veille.json"
+  [headers.values]
+    Access-Control-Allow-Origin = "*"
+    Cache-Control = "no-cache"
+    X-Robots-Tag = "noindex"
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Robots-Tag = "noindex"
+    X-Content-Type-Options = "nosniff"

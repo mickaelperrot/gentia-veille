@@ -1,0 +1,9 @@
+{
+  "name": "gentia-veille",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Veille hebdomadaire des aides (numérique, IA, innovation, forêt-bois) pour GENTIA SYLVA — résumés Gemini, sources officielles uniquement",
+  "scripts": { "veille": "node scripts/veille.mjs" },
+  "engines": { "node": ">=20" }
+}

@@ -1,0 +1,6 @@
+```json
+[{"nom":"Bourse French Tech","organisme":"Bpifrance","type":"subvention","axe":"innovation","montant":"jusqu'à 30 000 €","deadline":null,"eligibilite_ei_micro":"à confirmer","resume":"Subvention pour projets innovants de moins d'un an.","conditions":"Accompagnement par une structure labellisée.","depenses_avant_depot_interdites":true,"lien":"https://www.bpifrance.fr/catalogue-offres/bourse-french-tech"},
+{"nom":"SME Fund","organisme":"EUIPO","type":"subvention","axe":"propriété intellectuelle","montant":"remboursement partiel","deadline":"2027-12-05","eligibilite_ei_micro":"oui","resume":"Aide au dépôt de marque.","conditions":"PME de l'UE.","depenses_avant_depot_interdites":true,"lien":"https://www.euipo.europa.eu/fr/discover-euipo/ideas-powered-for-business/sme-fund"},
+{"nom":"Aide bidon","organisme":"Blog","type":"subvention","axe":"IA","montant":"10 k€","deadline":null,"eligibilite_ei_micro":"oui","resume":"x","conditions":"x","depenses_avant_depot_interdites":null,"lien":"https://blog-quelconque.com/aide"},
+{"nom":"Aide expirée","organisme":"Région","type":"subvention","axe":"IA","montant":null,"deadline":"2020-01-01","eligibilite_ei_micro":"oui","resume":"x","conditions":"x","depenses_avant_depot_interdites":null,"lien":"https://www.bourgognefranchecomte.fr/x"}]
+```

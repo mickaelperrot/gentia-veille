@@ -1,0 +1,117 @@
+// Veille hebdomadaire des aides pour GENTIA SYLVA.
+// - Clé API lue UNIQUEMENT dans la variable d'environnement GEMINI_API_KEY (secret GitHub).
+// - Gemini cherche (Google Search grounding) et résume ; il ne décide jamais de l'éligibilité.
+// - Seuls les liens vers des domaines officiels sont conservés.
+// - Aucune donnée personnelle, comptable ou client n'est envoyée.
+import { readFile, writeFile } from 'node:fs/promises';
+
+const OUT = new URL('../public/veille.json', import.meta.url);
+const KEY = process.env.GEMINI_API_KEY;
+const MOCK = process.env.MOCK === '1';
+const MODELS = [process.env.GEMINI_MODEL, 'gemini-2.5-flash', 'gemini-flash-latest', 'gemini-2.5-flash-lite'].filter(Boolean);
+
+export const OFFICIELS = ['bpifrance.fr', 'bpifrance-creation.fr', 'bourgognefranchecomte.fr', 'aer-bfc.com', 'euipo.europa.eu',
+  'inpi.fr', 'service-public.fr', 'service-public.gouv.fr', 'entreprendre.service-public.gouv.fr', 'ademe.fr', 'agirpourlatransition.ademe.fr',
+  'francetravail.fr', 'lafrenchtech.gouv.fr', 'economie.gouv.fr', 'entreprises.gouv.fr', 'impots.gouv.fr', 'urssaf.fr', 'les-aides.fr',
+  'aides-entreprises.fr', 'cci.fr', 'europa.eu', 'ec.europa.eu', 'agriculture.gouv.fr', 'franceagrimer.fr', 'onf.fr', 'cnpf.fr',
+  'fibois-bfc.fr', 'franceboisforet.fr', 'info.gouv.fr', 'gouvernement.fr', 'legifrance.gouv.fr', 'initiative-france.fr', 'reseau-entreprendre.org'];
+
+const today = new Date().toISOString().slice(0, 10);
+
+const PROMPT = `Tu fais une veille des aides publiques pour une micro-entreprise française.
+Profil : entrepreneur individuel au régime micro BNC (franchise de TVA), création le 01/01/2027, siège en Bourgogne-Franche-Comté (Franche-Comté), activité : estimation et valorisation forestière, logiciels d'intelligence artificielle pour la filière forêt-bois, formation, conseil numérique. Axe de développement : numérique, IA, innovation. Date du jour : ${today}.
+
+Recherche sur le web les aides, subventions, prêts d'honneur, concours et appels à projets OUVERTS ou À VENIR (12 prochains mois) pertinents pour ce profil : Bpifrance (Bourse French Tech, aides innovation), Région Bourgogne-Franche-Comté et AER BFC, EUIPO SME Fund, INPI, France 2030, ADEME, filière forêt-bois, réseaux Initiative / Réseau Entreprendre, French Tech.
+
+Règles strictes :
+- N'utilise et ne cite QUE des sources officielles (sites des organismes publics ou financeurs). Ignore blogs et comparateurs commerciaux.
+- Ne devine rien : si une information manque, mets null. Si l'éligibilité d'une entreprise individuelle en micro n'est pas explicite, mets "à confirmer".
+- Ne retiens pas une aide dont la date limite est passée.
+
+Réponds UNIQUEMENT par un tableau JSON (sans texte autour, sans balises), 15 éléments maximum, chaque élément :
+{"nom":"","organisme":"","type":"subvention|prêt|concours|appel à projets|accompagnement|exonération","axe":"numérique|IA|innovation|forêt-bois|création|propriété intellectuelle|autre","montant":"texte court ou null","deadline":"AAAA-MM-JJ ou null","eligibilite_ei_micro":"oui|non|à confirmer","resume":"2 phrases max","conditions":"principales conditions, 1-2 phrases","depenses_avant_depot_interdites":true|false|null,"lien":"URL officielle de la page de l'aide"}`;
+
+const norm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]/g, '');
+const host = u => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch { return ''; } };
+export const officiel = u => { const h = host(u); return !!h && OFFICIELS.some(d => h === d || h.endsWith('.' + d)); };
+
+export function extraireJSON(txt) {
+  const t = String(txt || '').replace(/```json|```/g, '');
+  const a = t.indexOf('['), b = t.lastIndexOf(']');
+  if (a < 0 || b <= a) throw new Error('Réponse sans tableau JSON');
+  const arr = JSON.parse(t.slice(a, b + 1));
+  if (!Array.isArray(arr)) throw new Error('JSON inattendu');
+  return arr;
+}
+
+async function appelGemini(model) {
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
+  const r = await fetch(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'x-goog-api-key': KEY },
+    body: JSON.stringify({ contents: [{ role: 'user', parts: [{ text: PROMPT }] }], tools: [{ google_search: {} }], generationConfig: { temperature: 0.2 } }),
+    signal: AbortSignal.timeout(180000)
+  });
+  if (!r.ok) { const e = new Error(`HTTP ${r.status} (${model})`); e.status = r.status; e.body = (await r.text()).slice(0, 300); throw e; }
+  const j = await r.json();
+  const cand = j.candidates?.[0];
+  const texte = (cand?.content?.parts || []).map(p => p.text || '').join('');
+  const sources = (cand?.groundingMetadata?.groundingChunks || []).map(c => ({ titre: c.web?.title || '', uri: c.web?.uri || '' }));
+  return { texte, sources };
+}
+
+export function nettoyer(items, precedent) {
+  const vus = new Map((precedent?.aides || []).map(a => [norm(a.nom) + '|' + norm(a.organisme), a]));
+  const out = [], rejet = [];
+  for (const x of items) {
+    if (!x || !x.nom) continue;
+    const lien = String(x.lien || '');
+    if (!officiel(lien)) { rejet.push(x.nom); continue; }
+    if (x.deadline && /^\d{4}-\d{2}-\d{2}$/.test(x.deadline) && x.deadline < today) continue;
+    const cle = norm(x.nom) + '|' + norm(x.organisme);
+    if (out.some(o => o._cle === cle)) continue;
+    const avant = vus.get(cle);
+    out.push({
+      _cle: cle, nom: String(x.nom).slice(0, 140), organisme: String(x.organisme || '').slice(0, 80), type: x.type || null, axe: x.axe || null,
+      montant: x.montant ? String(x.montant).slice(0, 80) : null, deadline: /^\d{4}-\d{2}-\d{2}$/.test(x.deadline || '') ? x.deadline : null,
+      eligibilite_ei_micro: ['oui', 'non', 'à confirmer'].includes(x.eligibilite_ei_micro) ? x.eligibilite_ei_micro : 'à confirmer',
+      resume: String(x.resume || '').slice(0, 400), conditions: String(x.conditions || '').slice(0, 400),
+      depenses_avant_depot_interdites: typeof x.depenses_avant_depot_interdites === 'boolean' ? x.depenses_avant_depot_interdites : null,
+      lien, source: host(lien), premiere_detection: avant?.premiere_detection || today, nouveau: !avant
+    });
+  }
+  // On garde aussi les aides encore valides vues les semaines précédentes mais absentes cette fois
+  for (const [cle, a] of vus) if (!out.some(o => o._cle === cle) && (!a.deadline || a.deadline >= today)) out.push({ ...a, _cle: cle, nouveau: false });
+  out.forEach(o => delete o._cle);
+  out.sort((a, b) => (b.nouveau - a.nouveau) || (a.deadline || '9999').localeCompare(b.deadline || '9999'));
+  return { aides: out, rejet };
+}
+
+async function main() {
+  let precedent = null;
+  try { precedent = JSON.parse(await readFile(OUT, 'utf8')); } catch {}
+  const erreurs = [];
+  let res = null, modele = null;
+  if (MOCK) { res = { texte: await readFile(new URL('../scripts/mock.txt', import.meta.url), 'utf8'), sources: [] }; modele = 'mock'; }
+  else {
+    if (!KEY) throw new Error('GEMINI_API_KEY absente : ajoute le secret dans GitHub (Settings > Secrets and variables > Actions).');
+    for (const m of MODELS) {
+      for (let essai = 1; essai <= 2 && !res; essai++) {
+        try { res = await appelGemini(m); modele = m; }
+        catch (e) { erreurs.push(`${e.message}${e.body ? ' — ' + e.body.replace(/\s+/g, ' ').slice(0, 160) : ''}`); if (e.status === 429 && essai === 1) await new Promise(r => setTimeout(r, 30000)); else break; }
+      }
+      if (res) break;
+    }
+  }
+  let aides = precedent?.aides || [], rejet = [];
+  if (res) {
+    try { const n = nettoyer(extraireJSON(res.texte), precedent); aides = n.aides; rejet = n.rejet; }
+    catch (e) { erreurs.push('Analyse : ' + e.message); }
+  } else erreurs.push('Aucun modèle Gemini disponible (quota ou indisponibilité) : liste de la semaine précédente conservée.');
+  const sortie = { maj: new Date().toISOString(), modele, nb_nouveautes: aides.filter(a => a.nouveau).length, aides,
+    sources_consultees: (res?.sources || []).filter(s => s.uri).slice(0, 30), ecartees_non_officielles: rejet, erreurs };
+  await writeFile(OUT, JSON.stringify(sortie, null, 2) + '\n');
+  console.log(`Veille OK — ${aides.length} aide(s), ${sortie.nb_nouveautes} nouveauté(s), modèle ${modele || 'aucun'}${erreurs.length ? ' — avertissements : ' + erreurs.join(' | ') : ''}`);
+}
+
+if (import.meta.url === `file://${process.argv[1]}`) main().catch(e => { console.error('Échec veille :', e.message); process.exit(1); });
