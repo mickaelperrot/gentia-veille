@@ -42,6 +42,49 @@ export const OFFICIELS = ['bpifrance.fr', 'bpifrance-creation.fr', 'bourgognefra
 
 const today = new Date().toISOString().slice(0, 10);
 
+// Fiches vérifiées à la main sur les sources officielles : elles remplacent ce que l'IA a pu dire de faux ou de daté.
+export const CORRECTIFS = [
+  { re: /\bacre\b|aide (à|a) la cr[ée]ation (ou|et) (à |a )?la reprise/i, fiche: {
+    organisme: 'Urssaf', type: 'exonération', axe: 'création',
+    montant: 'Réduction de 25 % des cotisations sociales (taux à 75 %) jusqu\'à la fin du 3e trimestre civil suivant le début d\'activité',
+    eligibilite_ei_micro: 'à confirmer',
+    resume: 'Exonération partielle de cotisations pour les créateurs. Plus automatique depuis 2026 : demande à déposer à l\'Urssaf dans les 60 jours suivant le début d\'activité.',
+    conditions: 'Réservée à certains publics : ARE/ASP, demandeur d\'emploi non indemnisé 6 mois sur 18, RSA/ASS, 18-25 ans (29 si handicap), moins de 30 ans sans ARE, reprise d\'entreprise en difficulté, CAPE, création en QPV ou en ZFRR/ZFRR+, PreParE. Pas d\'ACRE dans les 3 années précédentes. Être salarié n\'ouvre pas droit.',
+    depenses_avant_depot_interdites: false, lien: 'https://entreprendre.service-public.gouv.fr/vosdroits/F11677',
+    note_verification: 'Fiche officielle service-public (mise à jour du 01/07/2026), vérifiée le 18/12/2026. Voir l\'onglet Éligibilité ACRE de l\'appli.' } },
+  { re: /bourse french tech(?!.*[ée]mergence)/i, fiche: {
+    organisme: 'Bpifrance', type: 'subvention', axe: 'innovation',
+    montant: 'Jusqu\'à 70 % des dépenses éligibles, plafonnée à 30 000 €',
+    eligibilite_ei_micro: 'à confirmer',
+    resume: 'Subvention pour la maturation d\'un projet innovant à fort potentiel, pour une entreprise de moins d\'un an.',
+    conditions: 'Entreprise de moins d\'un an. Les entrepreneurs en entreprise individuelle sont éligibles à condition d\'être accompagnés par une structure dotée d\'un comité de sélection (incubateur, accélérateur, réseau). Aucune dépense avant dépôt.',
+    depenses_avant_depot_interdites: true, lien: 'https://les-aides.fr/aide/M3OP3w/bpifrance.bourse-french-tech.pdf',
+    note_verification: 'Fiche Bpifrance relayée par les-aides.fr, vérifiée le 18/12/2026. Voir l\'onglet Bourse French Tech de l\'appli.' } }
+];
+function corriger(a) {
+  const c = CORRECTIFS.find(x => x.re.test(a.nom));
+  return c ? { ...a, ...c.fiche, verifiee: true } : { ...a, verifiee: false };
+}
+
+// Vérifie que chaque page officielle répond encore (gratuit, sans IA).
+async function verifierLien(u) {
+  for (const methode of ['HEAD', 'GET']) {
+    try {
+      const r = await fetch(u, { method: methode, redirect: 'follow', signal: AbortSignal.timeout(20000),
+        headers: { 'User-Agent': 'Mozilla/5.0 (compatible; gentia-veille/1.1; +https://github.com/mickaelperrot/gentia-veille)', 'Accept-Language': 'fr-FR,fr;q=0.9' } });
+      if (r.status < 400) return 'ok';
+      if (r.status === 404 || r.status === 410) { if (methode === 'GET') return 'introuvable'; continue; }
+      if (methode === 'GET') return 'non vérifiable';
+    } catch { if (methode === 'GET') return 'non vérifiable'; }
+  }
+  return 'non vérifiable';
+}
+async function verifierLiens(aides) {
+  const file = [...aides];
+  const travail = async () => { while (file.length) { const a = file.shift(); a.lien_statut = await verifierLien(a.lien); a.lien_verifie_le = today; } };
+  await Promise.all(Array.from({ length: 4 }, travail));
+}
+
 const PROMPT = `Tu fais une veille des aides publiques pour une micro-entreprise française.
 Profil : entrepreneur individuel au régime micro BNC (franchise de TVA), création le 01/01/2027, siège en Bourgogne-Franche-Comté (Franche-Comté), activité : estimation et valorisation forestière, logiciels d'intelligence artificielle pour la filière forêt-bois, formation, conseil numérique. Axe de développement : numérique, IA, innovation. Date du jour : ${today}.
 
@@ -107,6 +150,7 @@ export function nettoyer(items, precedent) {
   // On garde aussi les aides encore valides vues les semaines précédentes mais absentes cette fois
   for (const [cle, a] of vus) if (!out.some(o => o._cle === cle) && (!a.deadline || a.deadline >= today)) out.push({ ...a, _cle: cle, nouveau: false });
   out.forEach(o => delete o._cle);
+  for (let i = 0; i < out.length; i++) out[i] = corriger(out[i]);
   out.sort((a, b) => (b.nouveau - a.nouveau) || (a.deadline || '9999').localeCompare(b.deadline || '9999'));
   return { aides: out, rejet };
 }
@@ -139,7 +183,10 @@ async function main() {
     try { const n = nettoyer(extraireJSON(res.texte), precedent); aides = n.aides; rejet = n.rejet; }
     catch (e) { erreurs.push('Analyse : ' + e.message); }
   } else erreurs.push('Aucun modèle Gemini disponible (quota ou indisponibilité) : liste de la semaine précédente conservée.');
-  const sortie = { maj: new Date().toISOString(), modele, nb_nouveautes: aides.filter(a => a.nouveau).length, aides,
+  if (!MOCK || process.env.CHECK_LINKS === '1') await verifierLiens(aides);
+  else aides.forEach(a => { a.lien_statut = a.lien_statut || 'non vérifié (test)'; });
+  const sortie = { maj: new Date().toISOString(), modele, recherche_web: !!(modele && !/sans recherche/.test(modele)), nb_nouveautes: aides.filter(a => a.nouveau).length,
+    liens_introuvables: aides.filter(a => a.lien_statut === 'introuvable').length, aides,
     sources_consultees: (res?.sources || []).filter(s => s.uri).slice(0, 30), ecartees_non_officielles: rejet, erreurs };
   await writeFile(OUT, JSON.stringify(sortie, null, 2) + '\n');
   console.log(`Veille OK — ${aides.length} aide(s), ${sortie.nb_nouveautes} nouveauté(s), modèle ${modele || 'aucun'}${erreurs.length ? ' — avertissements : ' + erreurs.join(' | ') : ''}`);
