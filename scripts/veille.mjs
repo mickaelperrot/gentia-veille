@@ -8,7 +8,31 @@ import { readFile, writeFile } from 'node:fs/promises';
 const OUT = new URL('../public/veille.json', import.meta.url);
 const KEY = process.env.GEMINI_API_KEY;
 const MOCK = process.env.MOCK === '1';
-const MODELS = [process.env.GEMINI_MODEL, 'gemini-2.5-flash', 'gemini-flash-latest', 'gemini-2.5-flash-lite'].filter(Boolean);
+const API = 'https://generativelanguage.googleapis.com/v1beta';
+const REPLI = ['gemini-flash-latest', 'gemini-flash-lite-latest'];
+
+// Demande à Google la liste des modèles ouverts à CETTE clé, et classe les « flash » du plus récent au plus ancien.
+async function modelesDisponibles() {
+  const choisis = [];
+  if (process.env.GEMINI_MODEL) choisis.push(process.env.GEMINI_MODEL);
+  try {
+    let page = '', noms = [];
+    for (let i = 0; i < 5; i++) {
+      const r = await fetch(`${API}/models?pageSize=200${page ? '&pageToken=' + page : ''}`, { headers: { 'x-goog-api-key': KEY }, signal: AbortSignal.timeout(30000) });
+      if (!r.ok) break;
+      const j = await r.json();
+      noms.push(...(j.models || []).filter(m => (m.supportedGenerationMethods || []).includes('generateContent')).map(m => m.name.replace(/^models\//, '')));
+      if (!j.nextPageToken) break; page = j.nextPageToken;
+    }
+    const flash = noms.filter(n => /flash/i.test(n) && !/(image|tts|audio|live|embed|vision|exp|thinking|nano|banana)/i.test(n));
+    const version = n => { const m = n.match(/gemini-(\d+(?:\.\d+)?)/); return m ? parseFloat(m[1]) : 0; };
+    const rang = n => (/lite/i.test(n) ? 1 : 0) + (/preview/i.test(n) ? 2 : 0) + (/latest/i.test(n) ? 0.5 : 0);
+    flash.sort((a, b) => (version(b) - version(a)) || (rang(a) - rang(b)) || a.localeCompare(b));
+    choisis.push(...flash);
+  } catch {}
+  choisis.push(...REPLI);
+  return [...new Set(choisis)].slice(0, 8);
+}
 
 export const OFFICIELS = ['bpifrance.fr', 'bpifrance-creation.fr', 'bourgognefranchecomte.fr', 'aer-bfc.com', 'euipo.europa.eu',
   'inpi.fr', 'service-public.fr', 'service-public.gouv.fr', 'entreprendre.service-public.gouv.fr', 'ademe.fr', 'agirpourlatransition.ademe.fr',
@@ -44,12 +68,12 @@ export function extraireJSON(txt) {
   return arr;
 }
 
-async function appelGemini(model) {
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
+async function appelGemini(model, recherche = true) {
+  const url = `${API}/models/${model}:generateContent`;
   const r = await fetch(url, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', 'x-goog-api-key': KEY },
-    body: JSON.stringify({ contents: [{ role: 'user', parts: [{ text: PROMPT }] }], tools: [{ google_search: {} }], generationConfig: { temperature: 0.2 } }),
+    body: JSON.stringify({ contents: [{ role: 'user', parts: [{ text: PROMPT }] }], ...(recherche ? { tools: [{ google_search: {} }] } : {}), generationConfig: { temperature: 0.2 } }),
     signal: AbortSignal.timeout(180000)
   });
   if (!r.ok) { const e = new Error(`HTTP ${r.status} (${model})`); e.status = r.status; e.body = (await r.text()).slice(0, 300); throw e; }
@@ -95,13 +119,20 @@ async function main() {
   if (MOCK) { res = { texte: await readFile(new URL('../scripts/mock.txt', import.meta.url), 'utf8'), sources: [] }; modele = 'mock'; }
   else {
     if (!KEY) throw new Error('GEMINI_API_KEY absente : ajoute le secret dans GitHub (Settings > Secrets and variables > Actions).');
-    for (const m of MODELS) {
-      for (let essai = 1; essai <= 2 && !res; essai++) {
-        try { res = await appelGemini(m); modele = m; }
-        catch (e) { erreurs.push(`${e.message}${e.body ? ' — ' + e.body.replace(/\s+/g, ' ').slice(0, 160) : ''}`); if (e.status === 429 && essai === 1) await new Promise(r => setTimeout(r, 30000)); else break; }
+    const MODELS = await modelesDisponibles();
+    console.log('Modèles candidats :', MODELS.join(', '));
+    // 1er passage : avec recherche web Google (résultats frais). 2e passage : sans recherche (si la recherche n'est pas incluse dans le gratuit).
+    for (const recherche of [true, false]) {
+      for (const m of MODELS) {
+        try { res = await appelGemini(m, recherche); modele = m + (recherche ? '' : ' (sans recherche web)'); break; }
+        catch (e) {
+          erreurs.push(`${e.message}${recherche ? '' : ' sans recherche'}${e.body ? ' — ' + e.body.replace(/\s+/g, ' ').slice(0, 140) : ''}`);
+          if (e.status === 429) await new Promise(r => setTimeout(r, 15000));
+        }
       }
       if (res) break;
     }
+    if (res) erreurs.length = 0; // succès : on n'affiche pas les tentatives intermédiaires
   }
   let aides = precedent?.aides || [], rejet = [];
   if (res) {
