@@ -1,14 +1,15 @@
 {
-  "maj": "2026-12-18T08:55:06.949Z",
+  "maj": "2026-12-18T09:02:06.820Z",
   "modele": null,
   "nb_nouveautes": 0,
   "aides": [],
   "sources_consultees": [],
   "ecartees_non_officielles": [],
   "erreurs": [
-    "HTTP 403 (gemini-2.5-flash) — { \"error\": { \"code\": 403, \"message\": \"The Gemini API free tier is not available for this project. To use the Gemini API, please set up billing to upgrade to the",
-    "HTTP 403 (gemini-flash-latest) — { \"error\": { \"code\": 403, \"message\": \"The Gemini API free tier is not available for this project. To use the Gemini API, please set up billing to upgrade to the",
-    "HTTP 403 (gemini-2.5-flash-lite) — { \"error\": { \"code\": 403, \"message\": \"The Gemini API free tier is not available for this project. To use the Gemini API, please set up billing to upgrade to the",
+    "HTTP 404 (gemini-2.5-flash) — { \"error\": { \"code\": 404, \"message\": \"This model models/gemini-2.5-flash is no longer available to new users. Please update your code to use models/gemini-3.5-f",
+    "HTTP 429 (gemini-flash-latest) — { \"error\": { \"code\": 429, \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: ",
+    "HTTP 429 (gemini-flash-latest) — { \"error\": { \"code\": 429, \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: ",
+    "HTTP 404 (gemini-2.5-flash-lite) — { \"error\": { \"code\": 404, \"message\": \"This model models/gemini-2.5-flash-lite is no longer available to new users. Please update your code to use models/gemini-",
     "Aucun modèle Gemini disponible (quota ou indisponibilité) : liste de la semaine précédente conservée."
   ]
 }
