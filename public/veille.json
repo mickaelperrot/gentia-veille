@@ -1,23 +1,86 @@
 {
-  "maj": "2026-12-18T09:52:47.082Z",
-  "modele": "gemini-3.7-flash (sans recherche web)",
-  "nb_nouveautes": 14,
+  "maj": "2026-12-21T12:37:59.063Z",
+  "modele": "gemini-3.5-flash-lite (sans recherche web)",
+  "recherche_web": false,
+  "nb_nouveautes": 3,
+  "liens_introuvables": 6,
   "aides": [
+    {
+      "nom": "Fonds SIP (SME Fund) - Propriété Intellectuelle",
+      "organisme": "EUIPO / INPI",
+      "type": "subvention",
+      "axe": "propriété intellectuelle",
+      "montant": "Jusqu'à 1 000 € (chèques marques/dessins) et 75 % sur les brevets",
+      "deadline": "2026-12-31",
+      "eligibilite_ei_micro": "oui",
+      "resume": "Remboursement partiel des taxes officielles pour le dépôt de marques, dessins, modèles ou brevets au niveau national, européen ou international.",
+      "conditions": "Être une PME établie dans l'Union européenne, incluant les micro-entreprises exerçant une activité économique.",
+      "depenses_avant_depot_interdites": true,
+      "lien": "https://euipo.europa.eu/ohpc2/fr/sme-fund",
+      "source": "euipo.europa.eu",
+      "premiere_detection": "2026-12-21",
+      "nouveau": true,
+      "verifiee": false,
+      "lien_statut": "non vérifiable",
+      "lien_verifie_le": "2026-12-21"
+    },
+    {
+      "nom": "Pass Conseil Numérique BFC",
+      "organisme": "Région Bourgogne-Franche-Comté",
+      "type": "subvention",
+      "axe": "numérique",
+      "montant": "Jusqu'à 5 000 €",
+      "deadline": null,
+      "eligibilite_ei_micro": "à confirmer",
+      "resume": "Aide régionale pour accompagner la transition numérique des entreprises par le recours à des prestations de conseil externe.",
+      "conditions": "Être une entreprise immatriculée ayant un établissement en Bourgogne-Franche-Comté et réaliser un projet de transformation numérique.",
+      "depenses_avant_depot_interdites": true,
+      "lien": "https://www.bourgognefranchecomte.fr/",
+      "source": "bourgognefranchecomte.fr",
+      "premiere_detection": "2026-12-21",
+      "nouveau": true,
+      "verifiee": false,
+      "lien_statut": "ok",
+      "lien_verifie_le": "2026-12-21"
+    },
+    {
+      "nom": "Aide au premier dépôt de brevet (PI)",
+      "organisme": "INPI",
+      "type": "subvention",
+      "axe": "propriété intellectuelle",
+      "montant": "Variable selon les prestations",
+      "deadline": null,
+      "eligibilite_ei_micro": "oui",
+      "resume": "Prestations d'accompagnement de l'INPI (Pass PI, MasterClass) pour structurer la stratégie de propriété intellectuelle des innovateurs.",
+      "conditions": "Être une entreprise innovante porteuse d'un projet de création ou de valorisation de propriété industrielle.",
+      "depenses_avant_depot_interdites": false,
+      "lien": "https://www.inpi.fr/",
+      "source": "inpi.fr",
+      "premiere_detection": "2026-12-21",
+      "nouveau": true,
+      "verifiee": false,
+      "lien_statut": "ok",
+      "lien_verifie_le": "2026-12-21"
+    },
     {
       "nom": "ACRE (Aide à la création ou à la reprise d'entreprise)",
       "organisme": "Urssaf",
       "type": "exonération",
       "axe": "création",
-      "montant": "Exonération de 50 % des cotisations sociales pendant 12 mois",
+      "montant": "Réduction de 25 % des cotisations sociales (taux à 75 %) jusqu'à la fin du 3e trimestre civil suivant le début d'activité",
       "deadline": null,
-      "eligibilite_ei_micro": "oui",
-      "resume": "L'ACRE offre une exonération partielle des cotisations sociales durant la première année d'activité. Elle allège directement les charges de l'entrepreneur individuel au lancement.",
-      "conditions": "Être demandeur d'emploi, jeune de 18 à 25 ans ou bénéficiaire de minima sociaux lors de la création d'entreprise. Pour les micro-entrepreneurs, le chiffre d'affaires doit respecter les seuils légaux.",
+      "eligibilite_ei_micro": "à confirmer",
+      "resume": "Exonération partielle de cotisations pour les créateurs. Plus automatique depuis 2026 : demande à déposer à l'Urssaf dans les 60 jours suivant le début d'activité.",
+      "conditions": "Réservée à certains publics : ARE/ASP, demandeur d'emploi non indemnisé 6 mois sur 18, RSA/ASS, 18-25 ans (29 si handicap), moins de 30 ans sans ARE, reprise d'entreprise en difficulté, CAPE, création en QPV ou en ZFRR/ZFRR+, PreParE. Pas d'ACRE dans les 3 années précédentes. Être salarié n'ouvre pas droit.",
       "depenses_avant_depot_interdites": false,
-      "lien": "https://www.urssaf.fr/accueil/services-dedies/createurs-entreprise/acre.html",
+      "lien": "https://entreprendre.service-public.gouv.fr/vosdroits/F11677",
       "source": "urssaf.fr",
       "premiere_detection": "2026-12-18",
-      "nouveau": true
+      "nouveau": false,
+      "note_verification": "Fiche officielle service-public (mise à jour du 01/07/2026), vérifiée le 18/12/2026. Voir l'onglet Éligibilité ACRE de l'appli.",
+      "verifiee": true,
+      "lien_statut": "ok",
+      "lien_verifie_le": "2026-12-21"
     },
     {
       "nom": "Prêt d'honneur Création",
@@ -33,7 +96,10 @@
       "lien": "https://www.initiative-france.fr/financer/pret-d-honneur-creation.html",
       "source": "initiative-france.fr",
       "premiere_detection": "2026-12-18",
-      "nouveau": true
+      "nouveau": false,
+      "verifiee": false,
+      "lien_statut": "ok",
+      "lien_verifie_le": "2026-12-21"
     },
     {
       "nom": "Diagnostic PI",
@@ -49,7 +115,10 @@
       "lien": "https://www.inpi.fr/services-et-prestations/diagnostic-pi",
       "source": "inpi.fr",
       "premiere_detection": "2026-12-18",
-      "nouveau": true
+      "nouveau": false,
+      "verifiee": false,
+      "lien_statut": "introuvable",
+      "lien_verifie_le": "2026-12-21"
     },
     {
       "nom": "Pass PI",
@@ -65,7 +134,10 @@
       "lien": "https://www.inpi.fr/services-et-prestations/pass-pi",
       "source": "inpi.fr",
       "premiere_detection": "2026-12-18",
-      "nouveau": true
+      "nouveau": false,
+      "verifiee": false,
+      "lien_statut": "introuvable",
+      "lien_verifie_le": "2026-12-21"
     },
     {
       "nom": "SME Fund (Fonds pour les PME - Ideas Powered for business)",
@@ -81,23 +153,30 @@
       "lien": "https://euipo.europa.eu/ohimportal/fr/online-services/sme-fund",
       "source": "euipo.europa.eu",
       "premiere_detection": "2026-12-18",
-      "nouveau": true
+      "nouveau": false,
+      "verifiee": false,
+      "lien_statut": "ok",
+      "lien_verifie_le": "2026-12-21"
     },
     {
       "nom": "Bourse French Tech",
       "organisme": "Bpifrance",
       "type": "subvention",
       "axe": "innovation",
-      "montant": "Jusqu'à 30 000 € (couvrant jusqu'à 70 % des dépenses éligibles)",
+      "montant": "Jusqu'à 70 % des dépenses éligibles, plafonnée à 30 000 €",
       "deadline": null,
-      "eligibilite_ei_micro": "non",
-      "resume": "Subvention visant à financer les dépenses de faisabilité d'un projet de création d'entreprise à forte composante innovante ou technologique.",
-      "conditions": "Réservé aux personnes morales (sociétés commerciales) immatriculées depuis moins d'un an ou en cours d'immatriculation. Les entreprises individuelles en régime micro en sont exclues.",
+      "eligibilite_ei_micro": "à confirmer",
+      "resume": "Subvention pour la maturation d'un projet innovant à fort potentiel, pour une entreprise de moins d'un an.",
+      "conditions": "Entreprise de moins d'un an. Les entrepreneurs en entreprise individuelle sont éligibles à condition d'être accompagnés par une structure dotée d'un comité de sélection (incubateur, accélérateur, réseau). Aucune dépense avant dépôt.",
       "depenses_avant_depot_interdites": true,
-      "lien": "https://www.bpifrance.fr/nos-appels-a-projets-concours/bourse-french-tech",
+      "lien": "https://les-aides.fr/aide/M3OP3w/bpifrance.bourse-french-tech.pdf",
       "source": "bpifrance.fr",
       "premiere_detection": "2026-12-18",
-      "nouveau": true
+      "nouveau": false,
+      "note_verification": "Fiche Bpifrance relayée par les-aides.fr, vérifiée le 18/12/2026. Voir l'onglet Bourse French Tech de l'appli.",
+      "verifiee": true,
+      "lien_statut": "ok",
+      "lien_verifie_le": "2026-12-21"
     },
     {
       "nom": "Aide pour la faisabilité de l'innovation (AFI)",
@@ -113,7 +192,10 @@
       "lien": "https://www.bpifrance.fr/nos-solutions/aide-pour-la-faisabilite-de-linnovation",
       "source": "bpifrance.fr",
       "premiere_detection": "2026-12-18",
-      "nouveau": true
+      "nouveau": false,
+      "verifiee": false,
+      "lien_statut": "introuvable",
+      "lien_verifie_le": "2026-12-21"
     },
     {
       "nom": "Diagnostic IA",
@@ -129,7 +211,10 @@
       "lien": "https://www.bpifrance.fr/nos-solutions/diag-ia",
       "source": "bpifrance.fr",
       "premiere_detection": "2026-12-18",
-      "nouveau": true
+      "nouveau": false,
+      "verifiee": false,
+      "lien_statut": "introuvable",
+      "lien_verifie_le": "2026-12-21"
     },
     {
       "nom": "French Tech Tremplin - Volet Incubation",
@@ -145,7 +230,10 @@
       "lien": "https://lafrenchtech.gouv.fr/fr/la-france-teste/french-tech-tremplin/",
       "source": "lafrenchtech.gouv.fr",
       "premiere_detection": "2026-12-18",
-      "nouveau": true
+      "nouveau": false,
+      "verifiee": false,
+      "lien_statut": "ok",
+      "lien_verifie_le": "2026-12-21"
     },
     {
       "nom": "Garantie Création",
@@ -161,7 +249,10 @@
       "lien": "https://bpifrance-creation.fr/encyclopedie/financements/garanties-bancaires/garantie-creation",
       "source": "bpifrance-creation.fr",
       "premiere_detection": "2026-12-18",
-      "nouveau": true
+      "nouveau": false,
+      "verifiee": false,
+      "lien_statut": "introuvable",
+      "lien_verifie_le": "2026-12-21"
     },
     {
       "nom": "Aide régionale au conseil et à l'innovation TPE",
@@ -177,7 +268,10 @@
       "lien": "https://www.bourgognefranchecomte.fr/aides-regionales",
       "source": "bourgognefranchecomte.fr",
       "premiere_detection": "2026-12-18",
-      "nouveau": true
+      "nouveau": false,
+      "verifiee": false,
+      "lien_statut": "introuvable",
+      "lien_verifie_le": "2026-12-21"
     },
     {
       "nom": "Dispositif d'appui aux projets économiques et d'innovation",
@@ -193,7 +287,10 @@
       "lien": "https://www.aer-bfc.com",
       "source": "aer-bfc.com",
       "premiere_detection": "2026-12-18",
-      "nouveau": true
+      "nouveau": false,
+      "verifiee": false,
+      "lien_statut": "ok",
+      "lien_verifie_le": "2026-12-21"
     },
     {
       "nom": "Appel à projets Industrialisation et Démonstration - Filière Forêt-Bois (France 2030)",
@@ -209,7 +306,10 @@
       "lien": "https://agirpourlatransition.ademe.fr/entreprises/aides-financieres",
       "source": "agirpourlatransition.ademe.fr",
       "premiere_detection": "2026-12-18",
-      "nouveau": true
+      "nouveau": false,
+      "verifiee": false,
+      "lien_statut": "non vérifiable",
+      "lien_verifie_le": "2026-12-21"
     },
     {
       "nom": "Prêt d'honneur Réseau Entreprendre",
@@ -225,7 +325,10 @@
       "lien": "https://www.reseau-entreprendre.org/fr/devenir-laureat/le-pret-dhonneur/",
       "source": "reseau-entreprendre.org",
       "premiere_detection": "2026-12-18",
-      "nouveau": true
+      "nouveau": false,
+      "verifiee": false,
+      "lien_statut": "ok",
+      "lien_verifie_le": "2026-12-21"
     }
   ],
   "sources_consultees": [],
