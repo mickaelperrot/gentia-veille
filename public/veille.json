@@ -1,6 +1,6 @@
 {
-  "maj": "2026-12-21T12:37:59.063Z",
-  "modele": "gemini-3.5-flash-lite (sans recherche web)",
+  "maj": "2026-12-28T13:54:45.297Z",
+  "modele": "gemini-3.5-flash (sans recherche web)",
   "recherche_web": false,
   "nb_nouveautes": 3,
   "liens_introuvables": 6,
@@ -22,7 +22,7 @@
       "nouveau": true,
       "verifiee": false,
       "lien_statut": "non vérifiable",
-      "lien_verifie_le": "2026-12-21"
+      "lien_verifie_le": "2026-12-28"
     },
     {
       "nom": "Pass Conseil Numérique BFC",
@@ -41,7 +41,7 @@
       "nouveau": true,
       "verifiee": false,
       "lien_statut": "ok",
-      "lien_verifie_le": "2026-12-21"
+      "lien_verifie_le": "2026-12-28"
     },
     {
       "nom": "Aide au premier dépôt de brevet (PI)",
@@ -60,7 +60,7 @@
       "nouveau": true,
       "verifiee": false,
       "lien_statut": "ok",
-      "lien_verifie_le": "2026-12-21"
+      "lien_verifie_le": "2026-12-28"
     },
     {
       "nom": "ACRE (Aide à la création ou à la reprise d'entreprise)",
@@ -80,7 +80,7 @@
       "note_verification": "Fiche officielle service-public (mise à jour du 01/07/2026), vérifiée le 18/12/2026. Voir l'onglet Éligibilité ACRE de l'appli.",
       "verifiee": true,
       "lien_statut": "ok",
-      "lien_verifie_le": "2026-12-21"
+      "lien_verifie_le": "2026-12-28"
     },
     {
       "nom": "Prêt d'honneur Création",
@@ -99,7 +99,7 @@
       "nouveau": false,
       "verifiee": false,
       "lien_statut": "ok",
-      "lien_verifie_le": "2026-12-21"
+      "lien_verifie_le": "2026-12-28"
     },
     {
       "nom": "Diagnostic PI",
@@ -118,7 +118,7 @@
       "nouveau": false,
       "verifiee": false,
       "lien_statut": "introuvable",
-      "lien_verifie_le": "2026-12-21"
+      "lien_verifie_le": "2026-12-28"
     },
     {
       "nom": "Pass PI",
@@ -137,7 +137,7 @@
       "nouveau": false,
       "verifiee": false,
       "lien_statut": "introuvable",
-      "lien_verifie_le": "2026-12-21"
+      "lien_verifie_le": "2026-12-28"
     },
     {
       "nom": "SME Fund (Fonds pour les PME - Ideas Powered for business)",
@@ -156,7 +156,7 @@
       "nouveau": false,
       "verifiee": false,
       "lien_statut": "ok",
-      "lien_verifie_le": "2026-12-21"
+      "lien_verifie_le": "2026-12-28"
     },
     {
       "nom": "Bourse French Tech",
@@ -176,7 +176,7 @@
       "note_verification": "Fiche Bpifrance relayée par les-aides.fr, vérifiée le 18/12/2026. Voir l'onglet Bourse French Tech de l'appli.",
       "verifiee": true,
       "lien_statut": "ok",
-      "lien_verifie_le": "2026-12-21"
+      "lien_verifie_le": "2026-12-28"
     },
     {
       "nom": "Aide pour la faisabilité de l'innovation (AFI)",
@@ -195,7 +195,7 @@
       "nouveau": false,
       "verifiee": false,
       "lien_statut": "introuvable",
-      "lien_verifie_le": "2026-12-21"
+      "lien_verifie_le": "2026-12-28"
     },
     {
       "nom": "Diagnostic IA",
@@ -214,7 +214,7 @@
       "nouveau": false,
       "verifiee": false,
       "lien_statut": "introuvable",
-      "lien_verifie_le": "2026-12-21"
+      "lien_verifie_le": "2026-12-28"
     },
     {
       "nom": "French Tech Tremplin - Volet Incubation",
@@ -233,7 +233,7 @@
       "nouveau": false,
       "verifiee": false,
       "lien_statut": "ok",
-      "lien_verifie_le": "2026-12-21"
+      "lien_verifie_le": "2026-12-28"
     },
     {
       "nom": "Garantie Création",
@@ -252,7 +252,7 @@
       "nouveau": false,
       "verifiee": false,
       "lien_statut": "introuvable",
-      "lien_verifie_le": "2026-12-21"
+      "lien_verifie_le": "2026-12-28"
     },
     {
       "nom": "Aide régionale au conseil et à l'innovation TPE",
@@ -271,7 +271,7 @@
       "nouveau": false,
       "verifiee": false,
       "lien_statut": "introuvable",
-      "lien_verifie_le": "2026-12-21"
+      "lien_verifie_le": "2026-12-28"
     },
     {
       "nom": "Dispositif d'appui aux projets économiques et d'innovation",
@@ -290,7 +290,7 @@
       "nouveau": false,
       "verifiee": false,
       "lien_statut": "ok",
-      "lien_verifie_le": "2026-12-21"
+      "lien_verifie_le": "2026-12-28"
     },
     {
       "nom": "Appel à projets Industrialisation et Démonstration - Filière Forêt-Bois (France 2030)",
@@ -309,7 +309,7 @@
       "nouveau": false,
       "verifiee": false,
       "lien_statut": "non vérifiable",
-      "lien_verifie_le": "2026-12-21"
+      "lien_verifie_le": "2026-12-28"
     },
     {
       "nom": "Prêt d'honneur Réseau Entreprendre",
@@ -328,10 +328,12 @@
       "nouveau": false,
       "verifiee": false,
       "lien_statut": "ok",
-      "lien_verifie_le": "2026-12-21"
+      "lien_verifie_le": "2026-12-28"
     }
   ],
   "sources_consultees": [],
   "ecartees_non_officielles": [],
-  "erreurs": []
+  "erreurs": [
+    "Analyse : Réponse sans tableau JSON"
+  ]
 }
